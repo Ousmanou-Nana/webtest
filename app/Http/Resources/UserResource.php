@@ -14,9 +14,10 @@ class UserResource extends JsonResource
             'id'         => $this->id,
             'name'       => $this->name,
             'email'      => $this->email,
-            'role'       => $this->role->value,
-            'is_blocked' => $this->is_blocked,
             'phone'      => $this->phone,
+            'role'       => $this->role->value,
+            'avatar'     => $this->avatar ? asset('storage/' . $this->avatar) : null,
+            'is_blocked' => $this->is_blocked,
             'created_at' => $this->created_at?->toISOString(),
         ];
     }
