@@ -16,7 +16,6 @@ class UserResource extends JsonResource
             'email'      => $this->email,
             'phone'      => $this->phone,
             'role'       => $this->role->value,
-            'avatar'     => $this->avatar ? asset('storage/' . $this->avatar) : null,
             'is_blocked' => $this->is_blocked,
             'created_at' => $this->created_at?->toISOString(),
         ];

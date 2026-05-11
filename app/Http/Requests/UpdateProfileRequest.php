@@ -22,8 +22,7 @@ class UpdateProfileRequest extends FormRequest
             'name'                     => ['sometimes', 'string', 'max:255'],
             'email'                    => ['sometimes', 'email', Rule::unique('users', 'email')->ignore($userId)],
             'phone'                    => ['sometimes', 'nullable', 'string'],
-            'avatar'                   => ['sometimes', 'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'current_password'         => ['required_with:new_password', 'string'],
+           'current_password'         => ['required_with:new_password', 'string'],
             'new_password'             => ['sometimes', 'nullable', 'min:8', 'confirmed'],
             'new_password_confirmation'=> ['required_with:new_password', 'string'],
         ];
@@ -36,8 +35,6 @@ class UpdateProfileRequest extends FormRequest
             'current_password.required_with'  => 'Le mot de passe actuel est requis pour changer le mot de passe.',
             'new_password.confirmed'          => 'La confirmation du nouveau mot de passe ne correspond pas.',
             'new_password.min'                => 'Le nouveau mot de passe doit contenir au moins 8 caractères.',
-            'avatar.image'                    => 'Le fichier doit être une image.',
-            'avatar.max'                      => 'L\'image ne doit pas dépasser 2 Mo.',
-        ];
+         ];
     }
 }
