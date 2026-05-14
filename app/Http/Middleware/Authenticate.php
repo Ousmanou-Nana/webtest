@@ -11,11 +11,7 @@ class Authenticate
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->bearerToken()) {
-            return response()->json(['message' => 'Non authentifié.'], 401);
-        }
-
-        $user = $request->user('sanctum');
+        $user = $request->user('sanctum') ?? auth('sanctum')->user();
 
         if (! $user) {
             return response()->json(['message' => 'Non authentifié.'], 401);

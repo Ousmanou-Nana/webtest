@@ -5,13 +5,13 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
 
-// ── Public ────────────────────────────────────────────────
+// ── Public ───────────────────────────────────────────────
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
 // ── Authenticated ─────────────────────────────────────────
-Route::middleware(['auth.api', 'auth:sanctum'])->group(function () {
+Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
 
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
