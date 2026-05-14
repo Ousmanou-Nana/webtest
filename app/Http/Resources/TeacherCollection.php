@@ -1,5 +1,5 @@
 <?php
-// app/Http/Resources/TeacherCollection.php
+
 
 namespace App\Http\Resources;
 

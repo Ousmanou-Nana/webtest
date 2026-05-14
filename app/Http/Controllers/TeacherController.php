@@ -1,5 +1,5 @@
 <?php
-// app/Http/Controllers/Api/TeacherController.php
+
 
 namespace App\Http\Controllers;
 
