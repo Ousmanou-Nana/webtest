@@ -24,10 +24,18 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
 
-    // Reservations
-    Route::prefix('reservations')->group(function () {
-        Route::post('/',          [ReservationController::class, 'store']);
-        Route::get('/available',  [ReservationController::class, 'available']);
+    // Reservations — teacher routes
+    Route::middleware(['auth:sanctum', 'auth.api'])->prefix('reservations')->group(function () {
+        Route::post('/',         [ReservationController::class, 'store']);
+        Route::get('/available', [ReservationController::class, 'available']);
+
+        // Reservations — admin routes
+        Route::middleware('isAdmin')->group(function () {
+            Route::get('/',                    [ReservationController::class, 'index']);
+            Route::get('/{id}',                [ReservationController::class, 'show']);
+            Route::patch('/{id}/validate',     [ReservationController::class, 'validate']);
+            Route::patch('/{id}/reject',       [ReservationController::class, 'reject']);
+        });
     });
 
     // ── Admin only ────────────────────────────────────────
@@ -52,12 +60,12 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
 
 
     // Materials
-        Route::prefix('materials')->group(function () {
-            Route::get('/',              [MaterialController::class, 'index']);
-            Route::post('/',             [MaterialController::class, 'store']);
-            Route::get('/{id}',          [MaterialController::class, 'show']);
-            Route::put('/{id}',          [MaterialController::class, 'update']);
-            Route::delete('/{id}',       [MaterialController::class, 'destroy']);
-            Route::patch('/{id}/status', [MaterialController::class, 'updateStatus']);
-        });
+    Route::prefix('materials')->group(function () {
+        Route::get('/',              [MaterialController::class, 'index']);
+        Route::post('/',             [MaterialController::class, 'store']);
+        Route::get('/{id}',          [MaterialController::class, 'show']);
+        Route::put('/{id}',          [MaterialController::class, 'update']);
+        Route::delete('/{id}',       [MaterialController::class, 'destroy']);
+        Route::patch('/{id}/status', [MaterialController::class, 'updateStatus']);
+    });
 });
