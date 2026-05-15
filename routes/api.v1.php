@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
@@ -31,4 +33,24 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
         Route::patch('/{id}/block',   [TeacherController::class, 'block']);
         Route::patch('/{id}/unblock', [TeacherController::class, 'unblock']);
     });
+
+    // Categories
+    Route::prefix('categories')->group(function () {
+        Route::get('/',        [CategoryController::class, 'index']);
+        Route::post('/',       [CategoryController::class, 'store']);
+        Route::get('/{id}',    [CategoryController::class, 'show']);
+        Route::put('/{id}',    [CategoryController::class, 'update']);
+        Route::delete('/{id}', [CategoryController::class, 'destroy']);
+    });
+
+
+    // Materials
+        Route::prefix('materials')->group(function () {
+            Route::get('/',              [MaterialController::class, 'index']);
+            Route::post('/',             [MaterialController::class, 'store']);
+            Route::get('/{id}',          [MaterialController::class, 'show']);
+            Route::put('/{id}',          [MaterialController::class, 'update']);
+            Route::delete('/{id}',       [MaterialController::class, 'destroy']);
+            Route::patch('/{id}/status', [MaterialController::class, 'updateStatus']);
+        });
 });
