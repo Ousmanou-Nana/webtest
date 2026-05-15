@@ -1,5 +1,5 @@
 <?php
-// database/factories/MaterialFactory.php
+
 
 namespace Database\Factories;
 
