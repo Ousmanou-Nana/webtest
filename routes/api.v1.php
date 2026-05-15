@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MaterialController;
@@ -22,6 +23,12 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
 
     Route::get('profile', [ProfileController::class, 'show']);
     Route::put('profile', [ProfileController::class, 'update']);
+
+    // Reservations
+    Route::prefix('reservations')->group(function () {
+        Route::post('/',          [ReservationController::class, 'store']);
+        Route::get('/available',  [ReservationController::class, 'available']);
+    });
 
     // ── Admin only ────────────────────────────────────────
     Route::middleware('isAdmin')->prefix('teachers')->group(function () {
