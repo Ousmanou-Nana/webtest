@@ -13,6 +13,10 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
+    'admin' => [
+        'email' => env('ADMIN_EMAIL', 'admin@yourplatform.com'),
+        'phone' => env('ADMIN_PHONE'),
+    ],
     'sendgrid' => [
         'api_key' => env('SENDGRID_API_KEY'),
     ],
