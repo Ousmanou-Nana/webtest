@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             MaterialSeeder::class,
             ReservationSeeder::class,
+            LoanSeeder::class,
         ]);
     }
 }
