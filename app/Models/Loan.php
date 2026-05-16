@@ -15,7 +15,7 @@ class Loan extends Model
 {
     use HasFactory, HasUuids;
 
-   
+
     protected $fillable = [
         'reservation_id',
         'user_id',

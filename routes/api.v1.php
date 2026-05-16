@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
@@ -47,6 +48,14 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
         Route::delete('/{id}',        [TeacherController::class, 'destroy']);
         Route::patch('/{id}/block',   [TeacherController::class, 'block']);
         Route::patch('/{id}/unblock', [TeacherController::class, 'unblock']);
+    });
+
+    // Loans
+    Route::prefix('loans')->group(function () {
+        Route::get('/',              [LoanController::class, 'index']);
+        Route::post('/',             [LoanController::class, 'store']);
+        Route::get('/{id}',          [LoanController::class, 'show']);
+        Route::patch('/{id}/return', [LoanController::class, 'return']);
     });
 
     // Categories
