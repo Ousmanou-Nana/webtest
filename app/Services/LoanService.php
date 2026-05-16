@@ -1,5 +1,5 @@
 <?php
-// app/Services/LoanService.php
+
 
 namespace App\Services;
 
@@ -8,7 +8,6 @@ use App\Enums\ReturnStatus;
 use App\Mail\DamagedMaterialMail;
 use App\Models\Loan;
 use App\Models\Material;
-use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -20,12 +19,25 @@ class LoanService
     {
         return Loan::query()
             ->with(['user', 'material.category', 'reservation'])
-            ->when($filters['user_id']     ?? null, fn($q, $v) => $q->where('user_id', $v))
-            ->when($filters['material_id'] ?? null, fn($q, $v) => $q->where('material_id', $v))
-            ->when(isset($filters['overdue']) && $filters['overdue'], fn($q) => $q->overdue())
-            ->when(isset($filters['ongoing']) && $filters['ongoing'], fn($q) => $q->ongoing())
-            ->when(isset($filters['returned']) && $filters['returned'], fn($q) => $q->returned())
-            ->latest()
+            // Filters
+            ->when($filters['user_id']     ?? null, fn($q, $v) => $q->forUser($v))
+            ->when($filters['material_id'] ?? null, fn($q, $v) => $q->forMaterial($v))
+            ->when($filters['from']        ?? null, fn($q, $v) => $q->where('loan_date', '>=', $v))
+            ->when($filters['to']          ?? null, fn($q, $v) => $q->where('loan_date', '<=', $v))
+            // Status scopes — mutually exclusive, priority order
+            ->when(
+                filter_var($filters['overdue']  ?? false, FILTER_VALIDATE_BOOLEAN),
+                fn($q) => $q->overdue()
+            )
+            ->when(
+                filter_var($filters['ongoing']  ?? false, FILTER_VALIDATE_BOOLEAN),
+                fn($q) => $q->ongoing()
+            )
+            ->when(
+                filter_var($filters['returned'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                fn($q) => $q->returned()
+            )
+            ->latest('loan_date')
             ->paginate(15);
     }
 
@@ -38,7 +50,6 @@ class LoanService
     {
         $material = Material::findOrFail($data['material_id']);
 
-        // Material must be available
         if ($material->status !== MaterialStatus::Available) {
             throw ValidationException::withMessages([
                 'material_id' => [
@@ -47,7 +58,6 @@ class LoanService
             ]);
         }
 
-        // Create loan record
         $loan = Loan::create([
             'reservation_id'       => $data['reservation_id'] ?? null,
             'user_id'              => $data['user_id'],
@@ -57,7 +67,6 @@ class LoanService
             'notes'                => $data['notes'] ?? null,
         ]);
 
-        // Update material status to in_use
         $material->update(['status' => MaterialStatus::InUse]);
 
         return $loan->load(['user', 'material.category', 'reservation']);
@@ -65,7 +74,6 @@ class LoanService
 
     public function processReturn(Loan $loan, array $data): Loan
     {
-        // Already returned
         if ($loan->isReturned()) {
             throw ValidationException::withMessages([
                 'loan' => ['Ce prêt a déjà été retourné.'],
@@ -74,14 +82,12 @@ class LoanService
 
         $returnStatus = ReturnStatus::from($data['return_status']);
 
-        // Update loan record
         $loan->update([
             'actual_return_date' => today()->format('Y-m-d'),
             'return_status'      => $returnStatus->value,
             'notes'              => $data['notes'] ?? $loan->notes,
         ]);
 
-        // Update material status based on return condition
         $newMaterialStatus = match($returnStatus) {
             ReturnStatus::Good    => MaterialStatus::Available,
             ReturnStatus::Damaged => MaterialStatus::Broken,
@@ -90,7 +96,6 @@ class LoanService
 
         $loan->material->update(['status' => $newMaterialStatus]);
 
-        // Alert admin if damaged or lost
         if ($returnStatus !== ReturnStatus::Good) {
             $this->alertAdmin($loan->load(['user', 'material']));
         }
@@ -103,14 +108,14 @@ class LoanService
         $adminEmail = config('services.admin.email');
 
         if (! $adminEmail) {
-            Log::warning('LoanService: ADMIN_EMAIL not configured for damage alert.');
+            Log::warning('LoanService: ADMIN_EMAIL not configured.');
             return;
         }
 
         try {
             Mail::to($adminEmail)->queue(new DamagedMaterialMail($loan));
         } catch (\Exception $e) {
-            Log::error('LoanService damage alert email failed: ' . $e->getMessage());
+            Log::error('LoanService damage alert failed: ' . $e->getMessage());
         }
     }
 }
