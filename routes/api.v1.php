@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\Api\LoanController;
+use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
@@ -41,6 +42,15 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
 
     // ── Admin only ─────────────────────────────────────────
     Route::middleware('isAdmin')->group(function () {
+
+        // Statistics
+        Route::prefix('statistics')->group(function () {
+            Route::get('/usage',            [StatisticsController::class, 'usageStats']);
+            Route::get('/materials/top',    [StatisticsController::class, 'topMaterials']);
+            Route::get('/loans/monthly',    [StatisticsController::class, 'monthlyLoans']);
+            Route::get('/overdue',          [StatisticsController::class, 'overdueLoans']);
+            Route::get('/summary',          [StatisticsController::class, 'summary']);
+        });
 
         // Teachers
         Route::prefix('teachers')->group(function () {
@@ -86,6 +96,5 @@ Route::middleware(['auth:sanctum', 'auth.api'])->group(function () {
             Route::put('/{id}',          [LoanController::class, 'update']);
             Route::delete('/{id}',       [LoanController::class, 'destroy']);
         });
-
     });
 });
